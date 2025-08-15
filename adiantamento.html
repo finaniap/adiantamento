@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Solicitação de Adiantamento</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="p-4 bg-light">
+
+<div class="container">
+  <h1 class="mb-4 text-center">Solicitação de Adiantamento</h1>
+
+  <form id="formAdiantamento" class="card p-4 shadow bg-white">
+    <!-- Departamento -->
+    <div class="mb-3">
+      <label for="departamento" class="form-label">Departamento</label>
+      <select id="departamento" class="form-select" required>
+        <option value="">Carregando departamentos...</option>
+      </select>
+    </div>
+
+    <!-- Nome do solicitante -->
+    <div class="mb-3">
+      <label for="nome" class="form-label">Nome do Solicitante</label>
+      <input type="text" id="nome" class="form-control" required>
+    </div>
+
+    <!-- Valor do adiantamento -->
+    <div class="mb-3">
+      <label for="valor" class="form-label">Valor do Adiantamento</label>
+      <input type="number" id="valor" class="form-control" required>
+    </div>
+
+    <!-- Finalidade -->
+    <div class="mb-3">
+      <label for="finalidade" class="form-label">Finalidade</label>
+      <input type="text" id="finalidade" class="form-control">
+    </div>
+
+    <!-- Data de pagamento -->
+    <div class="mb-3">
+      <label for="data_pagamento" class="form-label">Data Pagamento</label>
+      <input type="date" id="data_pagamento" class="form-control">
+    </div>
+
+    <!-- Beneficiário -->
+    <div class="mb-3">
+      <label for="beneficiario" class="form-label">Beneficiário Recebedor</label>
+      <input type="text" id="beneficiario" class="form-control">
+    </div>
+
+    <!-- Banco -->
+    <div class="mb-3">
+      <label for="banco" class="form-label">Banco</label>
+      <input type="text" id="banco" class="form-control">
+    </div>
+
+    <!-- Tipo de conta -->
+    <div class="mb-3">
+      <label for="tipo_conta" class="form-label">Tipo de Conta</label>
+      <select id="tipo_conta" class="form-select">
+        <option value="">Selecione...</option>
+        <option value="Corrente">Corrente</option>
+        <option value="Poupança">Poupança</option>
+      </select>
+    </div>
+
+    <!-- Agência -->
+    <div class="mb-3">
+      <label for="agencia" class="form-label">Agência</label>
+      <input type="text" id="agencia" class="form-control">
+    </div>
+
+    <!-- Conta -->
+    <div class="mb-3">
+      <label for="conta" class="form-label">Conta</label>
+      <input type="text" id="conta" class="form-control">
+    </div>
+
+    <!-- Tipo PIX -->
+    <div class="mb-3">
+      <label for="tipo_pix" class="form-label">Tipo PIX</label>
+      <select id="tipo_pix" class="form-select">
+        <option value="">Selecione...</option>
+        <option value="Telefone">Telefone</option>
+        <option value="CPF/CNPJ">CPF/CNPJ</option>
+        <option value="Chave Aleatoria">Chave Aleatoria</option>
+      </select>
+    </div>
+
+    <!-- PIX -->
+    <div class="mb-3">
+      <label for="pix" class="form-label">PIX</label>
+      <input type="text" id="pix" class="form-control">
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Enviar Solicitação</button>
+  </form>
+</div>
+
+<script>
+  const URL_WEBAPP = "https://script.google.com/macros/s/AKfycbxPEFMhpgDthncRNoV4c6J4du1TiHfFG8ZIdhrA7oOlLsGCxHk7JvtY7BdUfhbLBwzbNQ/exec";
+
+  // Carregar departamentos
+  fetch(URL_WEBAPP)
+    .then(res => res.json())
+    .then(data => {
+      const select = document.getElementById("departamento");
+      select.innerHTML = '<option value="">Selecione...</option>';
+      data.forEach(d => {
+        const option = document.createElement("option");
+        option.value = d.id_departamento;
+        option.textContent = d.nome_departamento;
+        select.appendChild(option);
+      });
+    })
+    .catch(err => {
+      console.error("Erro ao carregar departamentos:", err);
+      Swal.fire({icon:"error", title:"Erro", text:"Não foi possível carregar departamentos"});
+    });
+
+  // Envio do formulário
+  document.getElementById("formAdiantamento").addEventListener("submit", e => {
+    e.preventDefault();
+    const payload = {
+      id_departamento: document.getElementById("departamento").value,
+      data_solicitacao: new Date().toISOString().split("T")[0],
+      nome_solicitante: document.getElementById("nome").value,
+      valor_adiantamento: document.getElementById("valor").value,
+      finalidade: document.getElementById("finalidade").value,
+      data_pagamento: document.getElementById("data_pagamento").value,
+      beneficiario_recebedor: document.getElementById("beneficiario").value,
+      banco: document.getElementById("banco").value,
+      tipo_conta: document.getElementById("tipo_conta").value,
+      agencia: document.getElementById("agencia").value,
+      conta: document.getElementById("conta").value,
+      tipo_pix: document.getElementById("tipo_pix").value,
+      pix: document.getElementById("pix").value
+    };
+
+    fetch(URL_WEBAPP, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(res => {
+      if(res.status === "ok") {
+        Swal.fire({icon:"success", title:"Enviado!", text:"Adiantamento registrado."});
+        document.getElementById("formAdiantamento").reset();
+      } else {
+        Swal.fire({icon:"error", title:"Erro", text: res.mensagem || "Falha ao enviar."});
+      }
+    })
+    .catch(err => {
+      console.error("Erro:", err);
+      Swal.fire({icon:"error", title:"Erro", text:"Falha ao enviar."});
+    });
+  });
+</script>
+
+</body>
+</html>
